@@ -1,0 +1,289 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    text-align: center;
+}
+
+h1 {
+    color: #fff;
+    margin-bottom: 20px;
+    font-size: 2.5rem;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* 設定エリア */
+.settings {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.setting-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.setting-group label {
+    color: #fff;
+    font-size: 1rem;
+}
+
+select {
+    padding: 8px 15px;
+    border-radius: 5px;
+    border: none;
+    font-size: 1rem;
+    cursor: pointer;
+    background: #fff;
+}
+
+#difficultyGroup {
+    transition: opacity 0.3s;
+}
+
+#difficultyGroup.hidden {
+    opacity: 0.3;
+    pointer-events: none;
+}
+
+button {
+    padding: 10px 25px;
+    border: none;
+    border-radius: 5px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: transform 0.2s, background-color 0.2s;
+}
+
+#startBtn {
+    background: #4CAF50;
+    color: white;
+}
+
+#startBtn:hover {
+    background: #45a049;
+    transform: scale(1.05);
+}
+
+#restartBtn {
+    background: #2196F3;
+    color: white;
+    margin-top: 20px;
+}
+
+#restartBtn:hover {
+    background: #1976D2;
+    transform: scale(1.05);
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* スコアボード */
+.score-board {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 40px;
+    margin-bottom: 20px;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 15px 30px;
+    border-radius: 10px;
+}
+
+.score {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.stone-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+.stone-icon.black {
+    background: radial-gradient(circle at 30% 30%, #444, #000);
+}
+
+.stone-icon.white {
+    background: radial-gradient(circle at 30% 30%, #fff, #ccc);
+}
+
+.score span {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #fff;
+    min-width: 50px;
+}
+
+.turn-indicator {
+    padding: 10px 20px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 5px;
+}
+
+#turnText {
+    color: #fff;
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+
+/* ゲームボード */
+.board {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 2px;
+    background: #000;
+    padding: 2px;
+    border-radius: 5px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    max-width: 480px;
+    margin: 0 auto;
+}
+
+.cell {
+    width: 55px;
+    height: 55px;
+    background: #2e8b57;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    position: relative;
+    transition: background-color 0.2s;
+}
+
+.cell:hover {
+    background: #3cb371;
+}
+
+.cell.valid-move {
+    background: #228b22;
+}
+
+.cell.valid-move::after {
+    content: '';
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    position: absolute;
+}
+
+.cell.valid-move:hover::after {
+    background: rgba(255, 255, 255, 0.5);
+}
+
+/* 石 */
+.stone {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    transition: transform 0.3s;
+    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+.stone.black {
+    background: radial-gradient(circle at 30% 30%, #444, #000);
+}
+
+.stone.white {
+    background: radial-gradient(circle at 30% 30%, #fff, #ccc);
+}
+
+/* 石の反転アニメーション */
+.stone.flipping {
+    animation: flip 0.5s ease-in-out;
+}
+
+@keyframes flip {
+    0% {
+        transform: rotateY(0deg);
+    }
+    50% {
+        transform: rotateY(90deg);
+    }
+    100% {
+        transform: rotateY(180deg);
+    }
+}
+
+/* メッセージ */
+.message {
+    margin-top: 20px;
+    padding: 15px 30px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    color: #fff;
+    font-size: 1.3rem;
+    font-weight: bold;
+    min-height: 50px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.message.winner {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.02);
+    }
+}
+
+/* レスポンシブ */
+@media (max-width: 520px) {
+    .cell {
+        width: 40px;
+        height: 40px;
+    }
+    
+    .stone {
+        width: 32px;
+        height: 32px;
+    }
+    
+    .cell.valid-move::after {
+        width: 15px;
+        height: 15px;
+    }
+    
+    h1 {
+        font-size: 1.8rem;
+    }
+    
+    .settings {
+        flex-direction: column;
+    }
+}

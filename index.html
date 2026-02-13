@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>オセロゲーム</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>オセロゲーム</h1>
+        
+        <!-- モード選択 -->
+        <div class="settings">
+            <div class="setting-group">
+                <label>対戦モード:</label>
+                <select id="gameMode">
+                    <option value="pvp">人 vs 人</option>
+                    <option value="pvc">人 vs CPU</option>
+                </select>
+            </div>
+            <div class="setting-group" id="difficultyGroup">
+                <label>難易度:</label>
+                <select id="difficulty">
+                    <option value="easy">Easy</option>
+                    <option value="normal">Normal</option>
+                    <option value="hard">Hard</option>
+                </select>
+            </div>
+            <button id="startBtn">ゲーム開始</button>
+        </div>
+
+        <!-- スコア表示 -->
+        <div class="score-board">
+            <div class="score black-score">
+                <div class="stone-icon black"></div>
+                <span id="blackCount">2</span>
+            </div>
+            <div class="turn-indicator">
+                <span id="turnText">黒の番</span>
+            </div>
+            <div class="score white-score">
+                <div class="stone-icon white"></div>
+                <span id="whiteCount">2</span>
+            </div>
+        </div>
+
+        <!-- ゲームボード -->
+        <div class="board" id="board"></div>
+
+        <!-- メッセージ表示 -->
+        <div class="message" id="message"></div>
+
+        <!-- リスタートボタン -->
+        <button id="restartBtn" class="hidden">もう一度プレイ</button>
+    </div>
+
+    <script src="ai.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
