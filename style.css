@@ -58,11 +58,13 @@ select {
     background: #fff;
 }
 
-#difficultyGroup {
+#difficultyGroup,
+#turnOrderGroup {
     transition: opacity 0.3s;
 }
 
-#difficultyGroup.hidden {
+#difficultyGroup.hidden,
+#turnOrderGroup.hidden {
     opacity: 0.3;
     pointer-events: none;
 }
@@ -139,6 +141,12 @@ button {
     font-weight: bold;
     color: #fff;
     min-width: 50px;
+}
+
+.player-label {
+    font-size: 0.8rem !important;
+    min-width: auto !important;
+    color: #aaa !important;
 }
 
 .turn-indicator {
