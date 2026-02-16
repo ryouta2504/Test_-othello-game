@@ -7,6 +7,9 @@ class OthelloGame {
         this.currentPlayer = 1; // 1=黒, 2=白
         this.gameMode = 'pvp';
         this.difficulty = 'normal';
+        this.turnOrder = 'first'; // 'first'=先攻(黒), 'second'=後攻(白)
+        this.playerColor = 1; // プレイヤーの色 1=黒, 2=白
+        this.cpuColor = 2; // CPUの色
         this.gameOver = false;
         this.ai = null;
         
@@ -26,18 +29,24 @@ class OthelloGame {
         this.boardEl = document.getElementById('board');
         this.blackCountEl = document.getElementById('blackCount');
         this.whiteCountEl = document.getElementById('whiteCount');
+        this.blackLabelEl = document.getElementById('blackLabel');
+        this.whiteLabelEl = document.getElementById('whiteLabel');
         this.turnTextEl = document.getElementById('turnText');
         this.messageEl = document.getElementById('message');
         this.gameModeEl = document.getElementById('gameMode');
         this.difficultyEl = document.getElementById('difficulty');
         this.difficultyGroupEl = document.getElementById('difficultyGroup');
+        this.turnOrderEl = document.getElementById('turnOrder');
+        this.turnOrderGroupEl = document.getElementById('turnOrderGroup');
         this.startBtn = document.getElementById('startBtn');
         this.restartBtn = document.getElementById('restartBtn');
     }
     
     initEventListeners() {
         this.gameModeEl.addEventListener('change', () => {
-            this.difficultyGroupEl.classList.toggle('hidden', this.gameModeEl.value === 'pvp');
+            const isPvC = this.gameModeEl.value === 'pvc';
+            this.difficultyGroupEl.classList.toggle('hidden', !isPvC);
+            this.turnOrderGroupEl.classList.toggle('hidden', !isPvC);
         });
         
         this.startBtn.addEventListener('click', () => this.startGame());
@@ -63,20 +72,53 @@ class OthelloGame {
         this.renderBoard();
         this.updateScore();
         this.updateTurnText();
+        this.updatePlayerLabels();
         this.highlightValidMoves();
     }
     
     startGame() {
         this.gameMode = this.gameModeEl.value;
         this.difficulty = this.difficultyEl.value;
+        this.turnOrder = this.turnOrderEl.value;
         
         if (this.gameMode === 'pvc') {
             this.ai = new OthelloAI(this.difficulty);
+            
+            // 先攻/後攻に応じてプレイヤーとCPUの色を設定
+            if (this.turnOrder === 'first') {
+                this.playerColor = 1; // プレイヤーが黒（先攻）
+                this.cpuColor = 2;    // CPUが白
+            } else {
+                this.playerColor = 2; // プレイヤーが白（後攻）
+                this.cpuColor = 1;    // CPUが黒（先攻）
+            }
         } else {
             this.ai = null;
+            this.playerColor = 1;
+            this.cpuColor = 2;
         }
         
         this.initGame();
+        
+        // CPUが先攻の場合、CPUが最初に打つ
+        if (this.gameMode === 'pvc' && this.turnOrder === 'second') {
+            setTimeout(() => this.cpuMove(), 500);
+        }
+    }
+    
+    updatePlayerLabels() {
+        if (this.gameMode === 'pvc') {
+            if (this.playerColor === 1) {
+                this.blackLabelEl.textContent = '(あなた)';
+                this.whiteLabelEl.textContent = '(CPU)';
+            } else {
+                this.blackLabelEl.textContent = '(CPU)';
+                this.whiteLabelEl.textContent = '(あなた)';
+            }
+        } else {
+            this.blackLabelEl.textContent = '';
+            this.whiteLabelEl.textContent = '';
+        }
     }
     
     renderBoard() {
@@ -103,7 +145,9 @@ class OthelloGame {
     
     handleCellClick(row, col) {
         if (this.gameOver) return;
-        if (this.gameMode === 'pvc' && this.currentPlayer === 2) return; // CPUの番
+        
+        // CPU対戦時、CPUの番はクリック無効
+        if (this.gameMode === 'pvc' && this.currentPlayer === this.cpuColor) return;
         
         if (this.isValidMove(row, col, this.currentPlayer)) {
             this.makeMove(row, col, this.currentPlayer);
@@ -211,7 +255,7 @@ class OthelloGame {
             this.highlightValidMoves();
             
             // CPUの番なら自動でプレイ
-            if (this.gameMode === 'pvc' && this.currentPlayer === 2) {
+            if (this.gameMode === 'pvc' && this.currentPlayer === this.cpuColor) {
                 setTimeout(() => this.cpuMove(), 500);
             }
         } else if (this.hasValidMoves(this.currentPlayer)) {
@@ -219,7 +263,7 @@ class OthelloGame {
             this.showMessage(`${opponent === 1 ? '黒' : '白'}はパス`);
             this.highlightValidMoves();
             
-            if (this.gameMode === 'pvc' && this.currentPlayer === 2) {
+            if (this.gameMode === 'pvc' && this.currentPlayer === this.cpuColor) {
                 setTimeout(() => this.cpuMove(), 500);
             }
         } else {
@@ -256,7 +300,7 @@ class OthelloGame {
         cells.forEach(cell => cell.classList.remove('valid-move'));
         
         // CPUの番はハイライトしない
-        if (this.gameMode === 'pvc' && this.currentPlayer === 2) return;
+        if (this.gameMode === 'pvc' && this.currentPlayer === this.cpuColor) return;
         
         for (let row = 0; row < 8; row++) {
             for (let col = 0; col < 8; col++) {
@@ -291,7 +335,16 @@ class OthelloGame {
     
     updateTurnText() {
         const playerName = this.currentPlayer === 1 ? '黒' : '白';
-        const suffix = this.gameMode === 'pvc' && this.currentPlayer === 2 ? ' (CPU)' : '';
+        let suffix = '';
+        
+        if (this.gameMode === 'pvc') {
+            if (this.currentPlayer === this.cpuColor) {
+                suffix = ' (CPU)';
+            } else {
+                suffix = ' (あなた)';
+            }
+        }
+        
         this.turnTextEl.textContent = `${playerName}${suffix}の番`;
     }
     
@@ -316,12 +369,27 @@ class OthelloGame {
         }
         
         let result;
-        if (black > white) {
-            result = `黒の勝ち！ (${black} - ${white})`;
-        } else if (white > black) {
-            result = `白の勝ち！ (${white} - ${black})`;
+        if (this.gameMode === 'pvc') {
+            // CPU対戦の場合、プレイヤー視点で結果表示
+            const playerScore = this.playerColor === 1 ? black : white;
+            const cpuScore = this.playerColor === 1 ? white : black;
+            
+            if (playerScore > cpuScore) {
+                result = `あなたの勝ち！ (${playerScore} - ${cpuScore})`;
+            } else if (cpuScore > playerScore) {
+                result = `CPUの勝ち... (${cpuScore} - ${playerScore})`;
+            } else {
+                result = `引き分け！ (${playerScore} - ${cpuScore})`;
+            }
         } else {
-            result = `引き分け！ (${black} - ${white})`;
+            // 人vs人の場合
+            if (black > white) {
+                result = `黒の勝ち！ (${black} - ${white})`;
+            } else if (white > black) {
+                result = `白の勝ち！ (${white} - ${black})`;
+            } else {
+                result = `引き分け！ (${black} - ${white})`;
+            }
         }
         
         this.messageEl.textContent = result;

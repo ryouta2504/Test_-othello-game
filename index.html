@@ -27,6 +27,13 @@
                     <option value="hard">Hard</option>
                 </select>
             </div>
+            <div class="setting-group" id="turnOrderGroup">
+                <label>手番:</label>
+                <select id="turnOrder">
+                    <option value="first">先攻（黒）</option>
+                    <option value="second">後攻（白）</option>
+                </select>
+            </div>
             <button id="startBtn">ゲーム開始</button>
         </div>
 
@@ -35,6 +42,7 @@
             <div class="score black-score">
                 <div class="stone-icon black"></div>
                 <span id="blackCount">2</span>
+                <span class="player-label" id="blackLabel"></span>
             </div>
             <div class="turn-indicator">
                 <span id="turnText">黒の番</span>
@@ -42,6 +50,7 @@
             <div class="score white-score">
                 <div class="stone-icon white"></div>
                 <span id="whiteCount">2</span>
+                <span class="player-label" id="whiteLabel"></span>
             </div>
         </div>
 
